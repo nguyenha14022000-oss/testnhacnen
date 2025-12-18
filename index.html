@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Vibe - Tìm Gu Nhạc Học Tập Của Bạn</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti for celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        /* Animations */
+        .fade-in-up {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+        .stagger-4 { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scale-in {
+            animation: scaleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Interactive Elements */
+        .option-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: translateX(-100%);
+            transition: 0.5s;
+        }
+
+        .option-btn:hover::after {
+            transform: translateX(100%);
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.3);
+            border-color: #818cf8;
+            background-color: #fff;
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Utility */
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to right, #4f46e5, #9333ea);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 min-h-screen">
+
+    <!-- Main Container -->
+    <div class="glass-panel w-full max-w-2xl rounded-3xl overflow-hidden min-h-[650px] relative flex flex-col transition-all duration-500" id="main-container">
+        
+        <!-- Header / Progress Area -->
+        <div id="header-area" class="bg-white/60 p-6 border-b border-white/50 hidden backdrop-blur-md sticky top-0 z-10">
+            <div class="flex justify-between items-end mb-3">
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-1">Study Vibe Quiz</span>
+                    <h2 class="text-sm font-bold text-gray-800">Tiến độ bài làm</h2>
+                </div>
+                <div class="bg-indigo-100 px-3 py-1 rounded-full">
+                    <span class="text-xs font-bold text-indigo-700" id="progress-text">1/10</span>
+                </div>
+            </div>
+            <div class="w-full bg-gray-200/80 rounded-full h-2 overflow-hidden shadow-inner">
+                <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 h-2 rounded-full transition-all duration-700 ease-out shadow-[0_0_10px_rgba(139,92,246,0.5)]" style="width: 10%"></div>
+            </div>
+        </div>
+
+        <!-- SCREEN 1: WELCOME -->
+        <div id="start-screen" class="flex-1 flex flex-col items-center justify-center p-8 md:p-12 text-center fade-in-up">
+            <div class="relative mb-8 group cursor-pointer">
+                <div class="absolute -inset-1 bg-gradient-to-r from-pink-600 to-purple-600 rounded-full blur opacity-40 group-hover:opacity-75 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
+                <div class="relative bg-white p-6 rounded-full shadow-xl">
+                    <i data-lucide="headphones" class="w-16 h-16 text-indigo-600 transform group-hover:rotate-12 transition-transform duration-300"></i>
+                </div>
+            </div>
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 tracking-tight leading-tight">
+                Khám Phá <br/>
+                <span class="text-gradient">Gu Nhạc Học Tập</span>
+            </h1>
+            
+            <p class="text-gray-600 mb-10 max-w-md text-lg leading-relaxed font-medium">
+                Bạn thuộc team <span class="text-indigo-600 font-bold">"yên tĩnh tuyệt đối"</span> hay cần <span class="text-purple-600 font-bold">"beat cực căng"</span> để não bộ hoạt động?
+                <br/><br/>
+                Dành 2 phút để tìm ra playlist giúp bạn tập trung x300% công lực!
+            </p>
+
+            <button onclick="quizApp.startQuiz()" class="group relative px-10 py-5 bg-gray-900 text-white rounded-full font-bold text-xl shadow-[0_10px_20px_rgba(0,0,0,0.2)] hover:shadow-[0_20px_40px_rgba(79,70,229,0.4)] hover:bg-indigo-600 transition-all duration-300 transform hover:-translate-y-1">
+                <span class="relative z-10 flex items-center">
+                    Bắt đầu ngay
+                    <i data-lucide="arrow-right" class="ml-2 w-6 h-6 transition-transform group-hover:translate-x-1"></i>
+                </span>
+            </button>
+            
+            <p class="mt-8 text-xs text-gray-400 font-semibold tracking-wider uppercase">Thiết kế dành cho Gen Z</p>
+        </div>
+
+        <!-- SCREEN 2: QUIZ QUESTION -->
+        <div id="quiz-screen" class="hidden flex-1 flex-col p-6 md:p-10 overflow-y-auto">
+            <div class="flex-1 flex flex-col justify-center min-h-full">
+                <!-- Question Badge -->
+                <div class="inline-flex items-center self-start px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-xs font-bold uppercase tracking-wider mb-6 fade-in-up stagger-1">
+                    <i data-lucide="help-circle" class="w-3 h-3 mr-1.5"></i>
+                    Câu hỏi
+                </div>
+
+                <h2 id="question-text" class="text-2xl md:text-3xl font-bold text-gray-800 mb-8 leading-snug fade-in-up stagger-2">
+                    <!-- Question goes here -->
+                </h2>
+                
+                <div id="options-container" class="space-y-4 w-full">
+                    <!-- Options go here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULT -->
+        <div id="result-screen" class="hidden flex-1 flex-col p-0 fade-in-up overflow-y-auto max-h-[800px] bg-white">
+            <!-- Header Result -->
+            <div class="bg-gradient-to-br from-indigo-600 to-purple-700 text-white p-10 pt-12 text-center relative overflow-hidden shrink-0">
+                <!-- Abstract BG Shapes -->
+                <div class="absolute top-0 left-0 w-full h-full overflow-hidden opacity-30 pointer-events-none">
+                    <div class="absolute top-[-20%] left-[-10%] w-64 h-64 bg-pink-500 rounded-full mix-blend-overlay filter blur-3xl animate-blob"></div>
+                    <div class="absolute bottom-[-20%] right-[-10%] w-80 h-80 bg-blue-500 rounded-full mix-blend-overlay filter blur-3xl animate-blob animation-delay-2000"></div>
+                </div>
+                
+                <div class="relative z-10 scale-in">
+                    <p class="uppercase tracking-[0.2em] text-xs font-bold text-indigo-200 mb-3 bg-white/10 inline-block px-4 py-1 rounded-full backdrop-blur-md">Chân dung âm nhạc của bạn</p>
+                    <h2 id="result-title" class="text-3xl md:text-5xl font-extrabold mb-4 drop-shadow-lg">Loading...</h2>
+                    <div id="result-type-badge" class="inline-flex items-center px-4 py-1.5 bg-white text-indigo-700 font-bold rounded-full text-sm shadow-lg">
+                        <i data-lucide="star" class="w-4 h-4 mr-2 text-yellow-500 fill-current"></i>
+                        <span id="badge-text">Type A</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Result -->
+            <div class="p-8 md:p-10 space-y-8 bg-white">
+                <div class="fade-in-up stagger-1">
+                    <h3 class="flex items-center text-xl font-bold text-gray-800 mb-4 pb-2 border-b border-gray-100">
+                        <span class="bg-yellow-100 p-2 rounded-lg mr-3">
+                            <i data-lucide="zap" class="w-5 h-5 text-yellow-600"></i>
+                        </span>
+                        Phong cách học tập
+                    </h3>
+                    <p id="result-desc" class="text-gray-600 leading-relaxed text-lg bg-gray-50 p-6 rounded-2xl border border-gray-100 text-justify">
+                        <!-- Description -->
+                    </p>
+                </div>
+
+                <div class="fade-in-up stagger-2">
+                    <h3 class="flex items-center text-xl font-bold text-gray-800 mb-4 pb-2 border-b border-gray-100">
+                        <span class="bg-indigo-100 p-2 rounded-lg mr-3">
+                            <i data-lucide="music" class="w-5 h-5 text-indigo-600"></i>
+                        </span>
+                        Playlist đề xuất
+                    </h3>
+                    <div class="bg-gradient-to-r from-indigo-50 to-purple-50 p-6 rounded-2xl border border-indigo-100">
+                        <ul id="result-playlist" class="space-y-3">
+                            <!-- Playlist items -->
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="text-center pt-8 pb-4 fade-in-up stagger-3">
+                    <button onclick="quizApp.restartQuiz()" class="inline-flex items-center px-8 py-3 bg-white text-gray-700 font-bold rounded-full border-2 border-gray-200 hover:border-indigo-500 hover:text-indigo-600 hover:bg-indigo-50 transition-all shadow-sm hover:shadow-md transform hover:-translate-y-1">
+                        <i data-lucide="refresh-cw" class="w-4 h-4 mr-2"></i>
+                        Làm lại bài test
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA ---
+        const questions = [
+            {
+                text: "Khi đọc một đoạn văn dài, điều gì làm bạn mất tập trung nhất?",
+                options: [
+                    { text: "Âm thanh bất chợt, lời nói xung quanh", type: "A" },
+                    { text: "Nhịp điệu nhạc không đều, lúc nhanh lúc chậm", type: "B" },
+                    { text: "Đoạn nhạc quá chậm, quá buồn chán", type: "C" },
+                    { text: "Nhạc đều đều không có cao trào", type: "D" }
+                ]
+            },
+            {
+                text: "Khi làm bài tập cần suy luận logic (Toán, Lý, Code...), bạn thường:",
+                options: [
+                    { text: "Muốn không gian hoàn toàn yên tĩnh, đóng kín cửa", type: "A" },
+                    { text: "Cần nền âm thanh rất nhẹ (mưa rơi, tiếng quạt)", type: "B" },
+                    { text: "Thích có nhạc sôi động để tạo động lực 'chiến'", type: "C" },
+                    { text: "Thích nhạc beat có nhịp nhưng không quá ồn ào", type: "D" }
+                ]
+            },
+            {
+                text: "Nếu đang học mà có một bài hát quen thuộc vang lên, bạn sẽ:",
+                options: [
+                    { text: "Mất tập trung ngay lập tức, khó chịu", type: "A" },
+                    { text: "Nhận ra bài hát nhưng không bị cuốn theo", type: "B" },
+                    { text: "Vừa học vừa lẩm nhẩm hát theo", type: "C" },
+                    { text: "Chú ý giai điệu (beat) hơn là lời bài hát", type: "D" }
+                ]
+            },
+            {
+                text: "Trạng thái học hiệu quả nhất của bạn được mô tả là:",
+                options: [
+                    { text: "Não 'trống', tĩnh lặng, không bị kích thích", type: "A" },
+                    { text: "Êm dịu, đều đặn, trôi chảy như dòng nước", type: "B" },
+                    { text: "Có cảm xúc, hừng hực năng lượng", type: "C" },
+                    { text: "Vừa tập trung suy nghĩ vừa cảm thấy hứng thú", type: "D" }
+                ]
+            },
+            {
+                text: "Khi phải thức học về đêm, bạn thấy mình:",
+                options: [
+                    { text: "Cần im lặng tuyệt đối để giữ tỉnh táo", type: "A" },
+                    { text: "Cần chút âm thanh nhẹ để không buồn ngủ", type: "B" },
+                    { text: "Cần nhạc to/sôi động để giữ tinh thần", type: "C" },
+                    { text: "Cần nhạc có nhịp điệu (beat) nhưng không quá mạnh", type: "D" }
+                ]
+            },
+            {
+                text: "Bạn cảm thấy mình tiếp thu kiến thức tốt nhất khi:",
+                options: [
+                    { text: "Không có bất kỳ yếu tố nào gây xao nhãng", type: "A" },
+                    { text: "Có một nền âm thanh ổn định bao bọc", type: "B" },
+                    { text: "Có cảm xúc dẫn dắt bài học", type: "C" },
+                    { text: "Có sự cân bằng giữa lý trí và cảm xúc", type: "D" }
+                ]
+            },
+            {
+                text: "Khi học bài mà cảm thấy bị stress/căng thẳng, bạn thường:",
+                options: [
+                    { text: "Tắt hết mọi âm thanh, ngồi im lặng", type: "A" },
+                    { text: "Bật nhạc không lời nhẹ nhàng để thả lỏng", type: "B" },
+                    { text: "Nghe bài hát yêu thích để giải tỏa tâm trạng", type: "C" },
+                    { text: "Nghe nhạc vừa thư giãn nhưng vẫn có nhịp điệu", type: "D" }
+                ]
+            },
+            {
+                text: "Bạn khó chịu nhất với loại âm thanh nào khi đang học?",
+                options: [
+                    { text: "Tiếng người nói chuyện hoặc lời bài hát rõ ràng", type: "A" },
+                    { text: "Nhạc có cao trào giật cục, quá mạnh", type: "B" },
+                    { text: "Nhạc quá chậm, lê thê gây buồn ngủ", type: "C" },
+                    { text: "Nhạc đơn điệu kéo dài mãi một kiểu", type: "D" }
+                ]
+            },
+            {
+                text: "Khi học các môn xã hội cần ghi nhớ nhiều (Sử, Địa, Văn...):",
+                options: [
+                    { text: "Yên tĩnh tuyệt đối để nhẩm bài", type: "A" },
+                    { text: "Nhạc không lời (Piano/Classical)", type: "B" },
+                    { text: "Nhạc quen thuộc (dù có lời vẫn nghe được)", type: "C" },
+                    { text: "Nhạc có tiết tấu nhẹ nhàng, tươi sáng", type: "D" }
+                ]
+            },
+            {
+                text: "Sau một buổi học hiệu quả, cảm giác của bạn là:",
+                options: [
+                    { text: "Đầu óc rất 'sạch', rõ ràng", type: "A" },
+                    { text: "Nhẹ nhõm, tâm trạng ổn định", type: "B" },
+                    { text: "Có cảm hứng, nhiều năng lượng", type: "C" },
+                    { text: "Vừa tỉnh táo vừa dễ chịu", type: "D" }
+                ]
+            }
+        ];
+
+        const results = {
+            A: {
+                title: "Thánh Địa Tĩnh Lặng",
+                badge: "Silent Focus",
+                desc: "Bạn thuộc tuýp người nhạy cảm cao với âm thanh. Để não bộ hoạt động tối đa công suất, bạn cần loại bỏ hoàn toàn các yếu tố gây nhiễu. Âm nhạc hay lời nói dễ khiến luồng suy nghĩ của bạn bị đứt đoạn. Không gian lý tưởng của bạn là thư viện vắng người hoặc phòng kín.",
+                playlist: [
+                    "Không nghe gì cả (Nút tai chống ồn)",
+                    "Tiếng ồn trắng (White/Pink Noise)",
+                    "Âm thanh thư viện (Library Ambience)",
+                    "Tiếng thiên nhiên (Mưa, Suối chảy)"
+                ]
+            },
+            B: {
+                title: "Dòng Chảy Êm Đềm",
+                badge: "Instrumental Flow",
+                desc: "Bạn cần một lớp nền âm thanh để 'bao bọc' sự tập trung, giúp bạn không cảm thấy cô đơn nhưng không được quá ồn ào. Bạn phù hợp nhất với những giai điệu không lời, nhẹ nhàng để duy trì trạng thái 'Flow' (dòng chảy). Lời bài hát là kẻ thù của sự tập trung đối với bạn.",
+                playlist: [
+                    "Lo-fi Hip Hop (Beats to study)",
+                    "Piano & Classical (Baroque, Mozart)",
+                    "Ambient / Spa & Meditation Music",
+                    "Acoustic Guitar không lời"
+                ]
+            },
+            C: {
+                title: "Năng Lượng Bùng Nổ",
+                badge: "Lyrical Energy",
+                desc: "Bạn là người học bằng cảm xúc! Sự im lặng khiến bạn chán nản và buồn ngủ. Bạn cần giai điệu bắt tai, thậm chí có lời để giữ cho não bộ luôn trong trạng thái hưng phấn và tỉnh táo. Âm nhạc giúp bạn 'bơm' năng lượng để vượt qua những bài tập nhàm chán.",
+                playlist: [
+                    "US-UK Pop / K-pop sôi động",
+                    "Nhạc Indie tươi vui",
+                    "Soundtrack phim Epic/Hùng tráng",
+                    "Danh sách nhạc yêu thích của riêng bạn"
+                ]
+            },
+            D: {
+                title: "Cân Bằng Hoàn Hảo",
+                badge: "Rhythmic Hybrid",
+                desc: "Bạn đứng giữa ranh giới của sự tập trung và sự hưng phấn. Bạn không chịu được sự im lặng chết chóc nhưng cũng ghét sự ồn ào hỗn loạn. Bạn cần nhạc có nhịp điệu (beat) rõ ràng, đều đặn để giữ tốc độ tư duy (pacing) nhưng không được quá gắt hay giật cục.",
+                playlist: [
+                    "Electronic / Deep House (Focus focus)",
+                    "Jazz Cafe / Bossa Nova",
+                    "Video Game Soundtracks (Zelda, Mario)",
+                    "Instrumental Pop/Rock Covers"
+                ]
+            }
+        };
+
+        // --- APP LOGIC ---
+        const quizApp = {
+            currentQuestion: 0,
+            scores: { A: 0, B: 0, C: 0, D: 0 },
+            
+            // DOM Elements
+            elems: {
+                startScreen: document.getElementById('start-screen'),
+                quizScreen: document.getElementById('quiz-screen'),
+                resultScreen: document.getElementById('result-screen'),
+                headerArea: document.getElementById('header-area'),
+                questionText: document.getElementById('question-text'),
+                optionsContainer: document.getElementById('options-container'),
+                progressBar: document.getElementById('progress-bar'),
+                progressText: document.getElementById('progress-text'),
+                // Result elems
+                resultTitle: document.getElementById('result-title'),
+                badgeText: document.getElementById('badge-text'),
+                resultDesc: document.getElementById('result-desc'),
+                resultPlaylist: document.getElementById('result-playlist')
+            },
+
+            init() {
+                lucide.createIcons();
+            },
+
+            startQuiz() {
+                // Reset State
+                this.currentQuestion = 0;
+                this.scores = { A: 0, B: 0, C: 0, D: 0 };
+                
+                // UI Transitions
+                this.elems.startScreen.classList.add('hidden');
+                this.elems.resultScreen.classList.add('hidden');
+                this.elems.headerArea.classList.remove('hidden');
+                
+                this.elems.quizScreen.classList.remove('hidden');
+                this.elems.quizScreen.classList.add('flex');
+                
+                this.renderQuestion();
+            },
+
+            // BUG FIX: Added restart function
+            restartQuiz() {
+                this.startQuiz();
+                // Smooth scroll to top just in case
+                document.getElementById('main-container').scrollTop = 0;
+            },
+
+            renderQuestion() {
+                const q = questions[this.currentQuestion];
+                
+                // 1. Fade out current content (optional, implemented simple replace here for speed)
+                
+                // Update Progress
+                const progress = ((this.currentQuestion + 1) / questions.length) * 100;
+                this.elems.progressBar.style.width = `${progress}%`;
+                this.elems.progressText.innerText = `${this.currentQuestion + 1}/${questions.length}`;
+
+                // Update Text with Animation Reset
+                const qText = this.elems.questionText;
+                qText.classList.remove('fade-in-up', 'stagger-2');
+                void qText.offsetWidth; // Trigger reflow
+                qText.classList.add('fade-in-up', 'stagger-2');
+                qText.innerText = q.text;
+
+                // Update Options
+                this.elems.optionsContainer.innerHTML = '';
+                
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    // Add staggered animation delay based on index
+                    const delayClass = index === 0 ? 'stagger-1' : index === 1 ? 'stagger-2' : index === 2 ? 'stagger-3' : 'stagger-4';
+                    
+                    btn.className = `option-btn fade-in-up ${delayClass} w-full text-left p-4 md:p-5 rounded-2xl border border-gray-100 bg-white text-gray-700 font-semibold shadow-sm hover:border-indigo-400 group mb-3 flex items-center justify-between`;
+                    
+                    const labels = ['A', 'B', 'C', 'D']; 
+                    
+                    btn.innerHTML = `
+                        <div class="flex items-center">
+                            <span class="w-10 h-10 flex flex-shrink-0 items-center justify-center bg-gray-50 rounded-xl text-indigo-600 font-black mr-4 group-hover:bg-indigo-600 group-hover:text-white transition-colors shadow-sm text-sm border border-gray-100">${labels[index]}</span>
+                            <span class="text-sm md:text-base">${opt.text}</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-gray-300 group-hover:text-indigo-500 opacity-0 group-hover:opacity-100 transition-all transform translate-x-[-10px] group-hover:translate-x-0"></i>
+                    `;
+                    
+                    btn.onclick = () => this.handleAnswer(opt.type);
+                    this.elems.optionsContainer.appendChild(btn);
+                });
+                
+                lucide.createIcons();
+            },
+
+            handleAnswer(type) {
+                this.scores[type]++;
+                
+                // Small delay to see the click effect
+                setTimeout(() => {
+                    if (this.currentQuestion < questions.length - 1) {
+                        this.currentQuestion++;
+                        this.renderQuestion();
+                    } else {
+                        this.showResult();
+                    }
+                }, 200);
+            },
+
+            showResult() {
+                this.elems.quizScreen.classList.add('hidden');
+                this.elems.quizScreen.classList.remove('flex');
+                this.elems.headerArea.classList.add('hidden');
+                
+                this.elems.resultScreen.classList.remove('hidden');
+                this.elems.resultScreen.classList.add('flex');
+
+                const winner = this.calculateWinner();
+                this.renderResultContent(winner);
+                this.triggerConfetti();
+                lucide.createIcons();
+            },
+
+            calculateWinner() {
+                const sorted = Object.entries(this.scores).sort((a, b) => b[1] - a[1]);
+                const topScore = sorted[0][1];
+                const winners = sorted.filter(item => item[1] === topScore);
+
+                if (winners.length === 1) {
+                    return { type: 'single', key: winners[0][0] };
+                } else {
+                    return { type: 'hybrid', keys: winners.map(w => w[0]) };
+                }
+            },
+
+            renderResultContent(winnerData) {
+                if (winnerData.type === 'single') {
+                    const data = results[winnerData.key];
+                    this.elems.resultTitle.innerText = data.title;
+                    this.elems.badgeText.innerText = `Type ${winnerData.key} • ${data.badge}`;
+                    this.elems.resultDesc.innerText = data.desc;
+                    this.renderPlaylist(data.playlist);
+                } else {
+                    // Hybrid Logic
+                    const keys = winnerData.keys;
+                    const keyString = keys.join(' + ');
+                    
+                    this.elems.resultTitle.innerText = "Người Nhạc Đa Năng";
+                    this.elems.badgeText.innerText = `Mix: ${keyString}`;
+                    
+                    let combinedDesc = "Kết quả của bạn là sự kết hợp thú vị! Bạn sở hữu đặc điểm của nhiều nhóm:\n\n";
+                    let combinedPlaylist = [];
+
+                    keys.forEach(k => {
+                        const snippet = results[k].desc.split('.')[0] + '.';
+                        combinedDesc += `➤ ${results[k].title}: ${snippet}\n`;
+                        combinedPlaylist.push(...results[k].playlist.slice(0, 2));
+                    });
+                    
+                    combinedDesc += "\n\n💡 Lời khuyên: Hãy thử luân phiên các playlist này. Dùng nhạc nhẹ khi cần suy nghĩ sâu và nhạc có nhịp khi cần động lực.";
+
+                    this.elems.resultDesc.innerText = combinedDesc;
+                    this.renderPlaylist(combinedPlaylist);
+                }
+            },
+
+            renderPlaylist(items) {
+                this.elems.resultPlaylist.innerHTML = '';
+                items.forEach((item, index) => {
+                    const li = document.createElement('li');
+                    li.className = "flex items-center text-gray-700 bg-white p-4 rounded-xl border border-indigo-50 shadow-sm hover:shadow-md transition-shadow group cursor-default";
+                    li.innerHTML = `
+                        <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-500 mr-4 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                            <i data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>
+                        </div>
+                        <span class="font-medium">${item}</span>
+                    `;
+                    this.elems.resultPlaylist.appendChild(li);
+                });
+            },
+
+            triggerConfetti() {
+                var duration = 3000;
+                var animationEnd = Date.now() + duration;
+                var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+                var random = function(min, max) {
+                return Math.random() * (max - min) + min;
+                };
+
+                var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+                // since particles fall down, start a bit higher than random
+                confetti({ ...defaults, particleCount, origin: { x: random(0.1, 0.3), y: Math.random() - 0.2 } });
+                confetti({ ...defaults, particleCount, origin: { x: random(0.7, 0.9), y: Math.random() - 0.2 } });
+                }, 250);
+            }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            quizApp.init();
+        });
+        
+        // Expose to window
+        window.quizApp = quizApp;
+
+    </script>
+</body>
+</html>
